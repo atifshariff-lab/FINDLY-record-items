@@ -1,0 +1,1427 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FINDLY — Find What Matters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:#172b35;--muted:#71828a;--teal:#087e79;
+  --teal-dark:#06645f;--teal-light:#e3f4ef;
+  --cream:#f6f7f2;--white:#fff;--line:#e5eae6;
+  --navy:#142c38;--shadow:0 12px 35px rgba(27,55,62,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh}
+.sidebar{background:var(--navy);color:white;padding:30px 20px;display:flex;flex-direction:column;gap:35px}
+.logo{display:flex;align-items:center;gap:11px;font-family:'Outfit',sans-serif;font-size:27px;font-weight:800;letter-spacing:-1px}
+.logo-mark{width:39px;height:39px;border-radius:13px;display:grid;place-items:center;background:var(--teal);font-size:20px}
+.side-label{color:#8fa6ae;font-size:11px;font-weight:800;letter-spacing:1.5px;margin:0 0 12px 10px}
+.nav{display:flex;flex-direction:column;gap:8px}
+.nav button{border:0;background:transparent;color:#c0d0d4;text-align:left;padding:13px 14px;border-radius:12px;font-weight:600}
+.nav button:hover,.nav button.active{background:#244652;color:white}
+.sidebar-bottom{margin-top:auto;background:#203e49;border-radius:16px;padding:17px;color:#dce9e9;font-size:13px;line-height:1.6}
+.sidebar-bottom strong{display:block;color:white;margin-bottom:5px}
+.main{padding:35px clamp(18px,4vw,55px) 60px;max-width:1450px;width:100%;margin:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:30px}
+.eyebrow{color:var(--teal);font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+h1,h2,h3,p{margin-top:0}
+h1{font-family:'Outfit',sans-serif;font-size:clamp(30px,4vw,44px);line-height:1.12;letter-spacing:-1.6px;margin:8px 0}
+.subtitle{color:var(--muted);margin:0}
+.add-button{background:var(--teal);color:white;border:0;border-radius:12px;padding:13px 19px;font-weight:700;box-shadow:0 7px 18px rgba(8,126,121,.18)}
+.add-button:hover{background:var(--teal-dark)}
+.hero{background:linear-gradient(120deg,#153d48,#087e79);color:white;border-radius:24px;padding:30px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:20px;box-shadow:var(--shadow);margin-bottom:25px}
+.hero h2{font-family:'Outfit',sans-serif;font-size:27px;margin:0 0 8px}
+.hero p{color:#d5eeea;margin:0;line-height:1.6;max-width:520px}
+.mic-button{width:76px;height:76px;border-radius:24px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.15);color:white;font-size:30px}
+.mic-button.listening{background:#f0a56a;color:#172b35;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.voice-hint{font-size:12px;color:#d5eeea;margin-top:12px}
+.assistant{background:white;border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:25px;box-shadow:var(--shadow)}
+.assistant-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.assistant-icon{width:37px;height:37px;border-radius:12px;background:var(--teal-light);display:grid;place-items:center;font-size:19px}
+.assistant-top strong{font-family:'Outfit',sans-serif}
+.assistant-message{background:#f4f8f6;border-radius:13px;padding:15px;color:#52676e;line-height:1.65;min-height:52px;overflow-wrap:anywhere;white-space:pre-line}
+.assistant-message.success{background:#e8f5ee;color:#176344}
+.assistant-message.error{background:#fff0ec;color:#a44d38}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:28px}
+.stat{background:white;border:1px solid var(--line);border-radius:17px;padding:19px}
+.stat-label{color:var(--muted);font-size:12px;font-weight:700}
+.stat-number{font-family:'Outfit',sans-serif;font-size:29px;font-weight:800;margin-top:5px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:16px}
+.section-head h2{font-family:'Outfit',sans-serif;font-size:22px;margin:0}
+.search-wrap{display:flex;gap:10px;margin-bottom:20px}
+.search-wrap input{flex:1;min-width:0;padding:13px 16px;border:1px solid var(--line);background:white;border-radius:12px;outline:none}
+.search-wrap input:focus,.field input:focus,.field textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(8,126,121,.1)}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.filter-btn{border:1px solid var(--line);background:white;color:var(--muted);padding:8px 13px;border-radius:30px;font-size:12px;font-weight:700}
+.filter-btn.active{background:var(--teal-light);color:var(--teal-dark);border-color:#b8ded5}
+.items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:17px}
+.item-card{background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 5px 18px rgba(27,55,62,.04)}
+.item-photo{height:155px;background:#edf3ef;display:grid;place-items:center;color:#91a49d;font-size:35px;overflow:hidden}
+.item-photo img{width:100%;height:100%;object-fit:cover}
+.item-content{padding:17px}
+.item-content h3{font-family:'Outfit',sans-serif;font-size:18px;margin:0 0 8px;text-transform:capitalize}
+.item-location{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px;overflow-wrap:anywhere}
+.item-actions{display:flex;gap:8px}
+.small-btn{flex:1;border:1px solid var(--line);background:white;padding:9px;border-radius:9px;color:var(--ink);font-size:12px;font-weight:700}
+.small-btn:hover{background:var(--teal-light);border-color:#b8ded5}
+.small-btn.delete:hover{background:#fff0ec;border-color:#f1c6ba;color:#a44d38}
+.empty{text-align:center;padding:50px 20px;color:var(--muted);background:white;border:1px dashed #ccd9d2;border-radius:18px;grid-column:1/-1}
+.empty-icon{font-size:40px;margin-bottom:10px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(12,31,39,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modal-backdrop.show{display:flex}
+.modal{width:min(480px,100%);max-height:90vh;overflow:auto;background:white;border-radius:22px;padding:25px;box-shadow:0 20px 70px rgba(0,0,0,.2)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-head h2{font-family:'Outfit',sans-serif;margin:0}
+.close-btn{border:0;background:#f0f4f1;border-radius:10px;width:35px;height:35px;font-size:19px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;font-weight:800;margin-bottom:7px}
+.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;outline:none;background:white}
+.field textarea{min-height:85px;resize:vertical}
+.field small{display:block;color:var(--muted);font-size:11px;line-height:1.5;margin-top:6px}
+.photo-preview{width:100%;max-height:180px;object-fit:contain;border-radius:12px;display:none;background:#f2f5f2;margin-top:10px}
+.modal-actions{display:flex;gap:10px;margin-top:20px}
+.modal-actions button{flex:1;padding:13px;border-radius:11px;font-weight:700}
+.cancel-btn{border:1px solid var(--line);background:white}
+.save-btn{border:0;color:white;background:var(--teal)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:white;border-radius:12px;padding:12px 18px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:20}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:800px){
+ .app{grid-template-columns:1fr}
+ .sidebar{padding:15px 18px;gap:15px}
+ .sidebar .side-label,.sidebar-bottom{display:none}
+ .nav{flex-direction:row;overflow:auto}
+ .nav button{white-space:nowrap;font-size:12px;padding:10px 12px}
+ .main{padding:24px 17px 45px}
+}
+@media(max-width:520px){
+ .topbar{align-items:flex-start}
+ .topbar .add-button{padding:11px 13px;font-size:12px}
+ .hero{padding:22px}
+ .hero h2{font-size:22px}
+ .mic-button{width:62px;height:62px;border-radius:19px}
+ .stats{gap:8px}
+ .stat{padding:13px}
+ .stat-number{font-size:24px}
+ .stat-label{font-size:10px}
+ .items-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><div class="logo-mark">⌕</div> FINDLY</div>
+    <div>
+      <div class="side-label">YOUR COLLECTION</div>
+      <nav class="nav">
+        <button class="active" data-view="all">◫ &nbsp; All Items</button>
+        <button data-view="photos">▧ &nbsp; With Photos</button>
+        <button data-view="recent">◷ &nbsp; Recently Added</button>
+      </nav>
+    </div>
+    <div class="sidebar-bottom">
+      <strong>Never lose track again.</strong>
+      Keep your belongings organised and let FINDLY remember where everything is.
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="eyebrow">YOUR PERSONAL ITEM FINDER</div>
+        <h1>Find what matters.</h1>
+        <p class="subtitle">Everything you own, right where you need it.</p>
+      </div>
+      <button class="add-button" id="openAdd">+ Add item</button>
+    </div>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow" style="color:#a9e2d6">FINDLY VOICE ASSISTANT</div>
+        <h2>Just ask. I'll find it.</h2>
+        <p>Ask naturally: “Where are my car keys?”, “Find my bottle”, or “What is in the bedroom?”</p>
+        <div class="voice-hint" id="voiceHint">Tap the microphone and speak your question.</div>
+      </div>
+      <button class="mic-button" id="micButton" aria-label="Start voice search">🎙</button>
+    </section>
+
+    <section class="assistant">
+      <div class="assistant-top">
+        <div class="assistant-icon">✦</div>
+        <strong>FINDLY assistant</strong>
+      </div>
+      <div class="assistant-message" id="assistantMessage" aria-live="polite">
+        Hello! Ask me where an item is, or ask what items are in a particular location.
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat"><div class="stat-label">TOTAL ITEMS</div><div class="stat-number" id="totalCount">0</div></div>
+      <div class="stat"><div class="stat-label">WITH PHOTOS</div><div class="stat-number" id="photoCount">0</div></div>
+      <div class="stat"><div class="stat-label">LOCATIONS SAVED</div><div class="stat-number" id="locationCount">0</div></div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2 id="listTitle">Your items</h2></div>
+      <div class="search-wrap">
+        <input type="search" id="searchInput" placeholder="Search items or locations...">
+      </div>
+      <div class="filter-row">
+        <button class="filter-btn active" data-filter="all">All items</button>
+        <button class="filter-btn" data-filter="recent">Recently added</button>
+        <button class="filter-btn" data-filter="photos">With photos</button>
+      </div>
+      <div class="items-grid" id="itemsGrid"></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modalTitle">Add an item</h2>
+      <button class="close-btn" id="closeModal" aria-label="Close">×</button>
+    </div>
+    <form id="itemForm">
+      <div class="field">
+        <label for="itemName">ITEM NAME</label>
+        <input id="itemName" required maxlength="70" placeholder="e.g. Bottle, Car Key, Wallet">
+      </div>
+      <div class="field">
+        <label for="itemLocation">WHERE DID YOU KEEP IT?</label>
+        <input id="itemLocation" required maxlength="120" placeholder="e.g. on the stool, in the hall key holder">
+        <small>Enter the full location if possible. For example: “on the stool”, “in the hall key holder”.</small>
+      </div>
+      <div class="field">
+        <label for="itemNotes">NOTES (OPTIONAL)</label>
+        <textarea id="itemNotes" maxlength="300" placeholder="Any extra details..."></textarea>
+      </div>
+      <div class="field">
+        <label for="itemPhoto">ITEM PHOTO (OPTIONAL)</label>
+        <input type="file" id="itemPhoto" accept="image/*">
+        <img id="photoPreview" class="photo-preview" alt="Selected photo preview">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" id="cancelModal">Cancel</button>
+        <button type="submit" class="save-btn">Save item</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================
+   FINDLY DATA AND STORAGE
+========================================= */
+const STORAGE_KEY = "findly_items_v3";
+let items = [];
+let currentEditId = null;
+let selectedPhoto = "";
+let currentView = "all";
+let currentFilter = "all";
+let recognition = null;
+let recognitionBusy = false;
+
+try {
+  items = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  if (!Array.isArray(items)) items = [];
+} catch {
+  items = [];
+}
+
+function saveItems() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    return true;
+  } catch (error) {
+    console.error("FINDLY storage error:", error);
+    showToast("Storage is full or unavailable. Try removing a photo.");
+    return false;
+  }
+}
+
+function createId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+}
+
+function cleanText(value) {
+  return String(value || "").replace(/[?!.,;:]+$/g,"").replace(/\s+/g," ").trim();
+}
+
+function normalizeText(value) {
+  return cleanText(value)
+    .toLocaleLowerCase()
+    .replace(/[’']/g,"")
+    .replace(/[^a-z0-9\s-]/g," ")
+    .replace(/-/g," ")
+    .replace(/\s+/g," ")
+    .trim();
+}
+
+function normalizeWord(word) {
+  let w = normalizeText(word);
+  if (!w) return "";
+
+  if (w.length > 4 && w.endsWith("ies")) return w.slice(0,-3) + "y";
+
+  if (w.length > 4 && w.endsWith("es")) {
+    const root = w.slice(0,-2);
+    if (["ch","sh","x","s"].some(end => root.endsWith(end))) return root;
+  }
+
+  if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) {
+    return w.slice(0,-1);
+  }
+
+  return w;
+}
+
+function normalizedWords(value) {
+  return normalizeText(value).split(" ").filter(Boolean).map(normalizeWord);
+}
+
+function canonicalName(value) {
+  return normalizedWords(value).join(" ");
+}
+
+function removeRepeatedWords(value) {
+  const words = normalizeText(value).split(" ").filter(Boolean);
+  const result = [];
+
+  for (const word of words) {
+    if (result[result.length - 1] !== word) result.push(word);
+  }
+
+  return result.join(" ");
+}
+
+/* =========================================
+   TEXT SIMILARITY
+========================================= */
+function levenshtein(a,b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+
+  let previous = Array.from({length:b.length + 1},(_,i) => i);
+
+  for (let i=1;i<=a.length;i++) {
+    const current = [i];
+
+    for (let j=1;j<=b.length;j++) {
+      const cost = a[i-1] === b[j-1] ? 0 : 1;
+      current[j] = Math.min(
+        current[j-1] + 1,
+        previous[j] + 1,
+        previous[j-1] + cost
+      );
+    }
+
+    previous = current;
+  }
+
+  return previous[b.length];
+}
+
+function similarity(a,b) {
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  return 1 - levenshtein(a,b) / Math.max(a.length,b.length);
+}
+
+function wordSimilarity(a,b) {
+  a = normalizeWord(a);
+  b = normalizeWord(b);
+
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+
+  // Avoid risky guesses on short words.
+  if (Math.min(a.length,b.length) <= 3) return 0;
+
+  if (Math.abs(a.length-b.length) > 2) return 0;
+
+  return similarity(a,b);
+}
+
+/* =========================================
+   ITEM MATCHING
+========================================= */
+function scoreItemName(requestedName,savedName) {
+  const requested = normalizedWords(requestedName);
+  const saved = normalizedWords(savedName);
+
+  if (!requested.length || !saved.length) return 0;
+
+  if (requested.join(" ") === saved.join(" ")) return 1;
+
+  // A query must account for all meaningful saved-name words.
+  // This prevents "blue" from winning over "blue bottle".
+  if (requested.length !== saved.length) return 0;
+
+  const used = new Set();
+  const scores = [];
+
+  for (const word of requested) {
+    let bestScore = 0;
+    let bestIndex = -1;
+
+    saved.forEach((savedWord,index) => {
+      if (used.has(index)) return;
+
+      const score = wordSimilarity(word,savedWord);
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestIndex = index;
+      }
+    });
+
+    if (bestIndex === -1 || bestScore < 0.78) return 0;
+
+    used.add(bestIndex);
+    scores.push(bestScore);
+  }
+
+  return scores.reduce((sum,n) => sum+n,0) / scores.length;
+}
+
+function getRankedItems(requestedName) {
+  return items.map(item => ({
+    item,
+    score:scoreItemName(requestedName,item.name),
+    exact:canonicalName(requestedName) === canonicalName(item.name)
+  })).sort((a,b) => b.score-a.score);
+}
+
+function findExactOrFlexibleItem(requestedName) {
+  const ranked = getRankedItems(requestedName).filter(entry => entry.score > 0);
+
+  if (!ranked.length) return null;
+
+  const exactMatches = ranked.filter(entry => entry.exact);
+
+  // Duplicate exact names should not silently choose the first item.
+  if (exactMatches.length > 1) {
+    return {ambiguous:true,candidates:exactMatches.slice(0,4)};
+  }
+
+  if (exactMatches.length === 1) {
+    return {...exactMatches[0],exact:true};
+  }
+
+  const best = ranked[0];
+  const second = ranked[1];
+
+  if (best.score < 0.82) return null;
+
+  if (second && second.score >= 0.82 && best.score-second.score < 0.07) {
+    return {
+      ambiguous:true,
+      candidates:ranked.filter(entry => entry.score >= best.score-0.07).slice(0,4)
+    };
+  }
+
+  return {...best,exact:false};
+}
+
+function getSimilarItems(requestedName,limit=4) {
+  return getRankedItems(requestedName)
+    .filter(entry => entry.score >= 0.45)
+    .slice(0,limit);
+}
+
+/* =========================================
+   COMMAND UNDERSTANDING
+========================================= */
+const genericItemWords = new Set([
+  "item","items","thing","things","belonging",
+  "belongings","stuff","object","objects"
+]);
+
+const locationConnectors = new Set([
+  "in","inside","within","at","near","around",
+  "on","under","behind","beside","outside",
+  "above","below","between","next","to","by"
+]);
+
+const fillerWords = new Set([
+  "please","kindly","can","could","would","you",
+  "me","tell","show","find","locate","search",
+  "what","whats","which","where","do","does","did",
+  "is","are","was","were","the","my","a","an",
+  "all","some","any","have","has","there","for",
+  "i","want","to","know","get","give","list",
+  "display","look","up","everything","now","there",
+  "about","of","its","it","this","that","one"
+]);
+
+function wordsOf(value) {
+  return normalizeText(value).split(" ").filter(Boolean);
+}
+
+function hasLocationConnector(words) {
+  return words.some(word => locationConnectors.has(word));
+}
+
+function isInventoryCommand(command) {
+  const text = normalizeText(command);
+  const words = wordsOf(text);
+
+  if (!words.length) return false;
+
+  const hasGeneric = words.some(word => genericItemWords.has(word));
+  const hasConnector = hasLocationConnector(words);
+
+  // A generic noun plus a location connector means
+  // "items in the bedroom", "things on the table", etc.
+  // This works even when the sentence starts with "where".
+  if (hasGeneric && hasConnector) return true;
+
+  // "What is in the bedroom?"
+  // "Show everything on the table."
+  const explicitInventoryOpening =
+    /^(what|whats|which|show|list|display|everything)\b/.test(text);
+
+  if (explicitInventoryOpening && hasConnector) return true;
+
+  // A bare "bedroom items" or "kitchen things" request.
+  if (hasGeneric && words.length >= 2) {
+    const nonGeneric = words.filter(word => !genericItemWords.has(word));
+    const startsWithLocationLikeWord = nonGeneric.length > 0 &&
+      !["where","find","locate","search","my","the"].includes(nonGeneric[0]);
+
+    if (startsWithLocationLikeWord && !/^(where|find|locate|search)\b/.test(text)) {
+      return true;
+    }
+  }
+
+  // Do not classify "where is item blue bottle" as inventory.
+  return false;
+}
+
+function extractLocationQuery(command) {
+  let words = wordsOf(command);
+
+  // Remove common question/command words, generic nouns and connectors.
+  words = words.filter(word =>
+    !genericItemWords.has(word) &&
+    !fillerWords.has(word) &&
+    !locationConnectors.has(word)
+  );
+
+  return words.join(" ").trim();
+}
+
+function extractItemName(command) {
+  let text = normalizeText(command);
+
+  // Remove a sentence opening without stripping words
+  // that may be part of the actual item name.
+  const prefixes = [
+    /^can you tell me where\s+/,
+    /^could you tell me where\s+/,
+    /^please tell me where\s+/,
+    /^tell me where\s+/,
+    /^i want to know where\s+/,
+    /^do you know where\s+/,
+    /^can you find\s+/,
+    /^could you find\s+/,
+    /^please find\s+/,
+    /^where can i find\s+/,
+    /^where could i find\s+/,
+    /^where do i find\s+/,
+    /^what is the location of\s+/,
+    /^what is location of\s+/,
+    /^where is the location of\s+/,
+    /^where is location of\s+/,
+    /^tell me the location of\s+/,
+    /^tell me location of\s+/,
+    /^can you tell me the location of\s+/,
+    /^could you tell me the location of\s+/,
+    /^where is\s+/,
+    /^where are\s+/,
+    /^where was\s+/,
+    /^where were\s+/,
+    /^where's\s+/,
+    /^show me\s+/,
+    /^find\s+/,
+    /^locate\s+/,
+    /^search for\s+/,
+    /^look for\s+/,
+    /^item\s+/,
+    /^items\s+/
+  ];
+
+  for (const prefix of prefixes) {
+    if (prefix.test(text)) {
+      text = text.replace(prefix,"");
+      break;
+    }
+  }
+
+  // Remove leading filler and generic words repeatedly.
+  let words = wordsOf(text);
+
+  while (words.length && (
+    ["the","my","a","an","is","are","was","were","item","items",
+     "thing","things","object","objects","please","kindly"].includes(words[0])
+  )) {
+    words.shift();
+  }
+
+  // Remove a trailing generic noun, but retain actual item words.
+  while (words.length && genericItemWords.has(words[words.length-1])) {
+    words.pop();
+  }
+
+  // Remove trailing conversational words.
+  while (words.length && ["please","now","there","located"].includes(words[words.length-1])) {
+    words.pop();
+  }
+
+  // If the user says "Where is my bottle in the kitchen?",
+  // only use "bottle" for item matching.
+  const connectorIndex = words.findIndex((word,index) =>
+    index > 0 && locationConnectors.has(word)
+  );
+
+  if (connectorIndex !== -1) {
+    words = words.slice(0,connectorIndex);
+  }
+
+  return words.join(" ").trim();
+}
+
+/* =========================================
+   LOCATION MATCHING
+========================================= */
+function getSavedLocationNames() {
+  const unique = new Map();
+
+  for (const item of items) {
+    const key = canonicalName(item.location);
+    if (key && !unique.has(key)) unique.set(key,item.location);
+  }
+
+  return [...unique.values()];
+}
+
+function scoreLocationQuery(query,savedLocation) {
+  const qWords = normalizedWords(query);
+  const sWords = normalizedWords(savedLocation);
+
+  if (!qWords.length || !sWords.length) return 0;
+
+  if (qWords.join(" ") === sWords.join(" ")) return 1;
+
+  // Query may match a consecutive part of a longer saved location.
+  for (let i=0;i<=sWords.length-qWords.length;i++) {
+    if (qWords.every((word,index) => word === sWords[i+index])) {
+      return 1;
+    }
+  }
+
+  let total = 0;
+  const used = new Set();
+
+  for (const queryWord of qWords) {
+    let best = 0;
+    let bestIndex = -1;
+
+    sWords.forEach((savedWord,index) => {
+      if (used.has(index)) return;
+
+      const score = wordSimilarity(queryWord,savedWord);
+
+      if (score > best) {
+        best = score;
+        bestIndex = index;
+      }
+    });
+
+    if (bestIndex === -1 || best < 0.78) return 0;
+
+    used.add(bestIndex);
+    total += best;
+  }
+
+  return total / qWords.length;
+}
+
+function locationMatches(itemLocation,query) {
+  return scoreLocationQuery(query,itemLocation) >= 0.78;
+}
+
+function findItemsByLocation(query) {
+  return items.filter(item => locationMatches(item.location,query));
+}
+
+function findBestLocationQuery(query) {
+  const locations = getSavedLocationNames();
+  if (!locations.length || !query) return null;
+
+  const ranked = locations.map(location => ({
+    location,
+    score:scoreLocationQuery(query,location)
+  })).sort((a,b) => b.score-a.score);
+
+  if (!ranked.length || ranked[0].score < 0.78) return null;
+
+  return ranked[0];
+}
+
+function correctLocationQuery(query) {
+  const queryWords = normalizedWords(query);
+  if (!queryWords.length) return "";
+
+  const savedWords = [...new Set(
+    items.flatMap(item => normalizedWords(item.location))
+  )];
+
+  return queryWords.map(word => {
+    if (savedWords.includes(word)) return word;
+
+    let bestWord = word;
+    let bestScore = 0;
+
+    savedWords.forEach(savedWord => {
+      const score = wordSimilarity(word,savedWord);
+      if (score > bestScore) {
+        bestScore = score;
+        bestWord = savedWord;
+      }
+    });
+
+    return bestScore >= 0.78 ? bestWord : word;
+  }).join(" ");
+}
+
+function getSimilarLocations(query,limit=3) {
+  return getSavedLocationNames()
+    .map(location => ({
+      location,
+      score:scoreLocationQuery(query,location)
+    }))
+    .filter(entry => entry.score >= 0.45)
+    .sort((a,b) => b.score-a.score)
+    .slice(0,limit);
+}
+
+/* =========================================
+   NATURAL LOCATION ANSWERS
+========================================= */
+function isPluralItem(name) {
+  const last = normalizeText(name).split(" ").pop() || "";
+
+  return new Set([
+    "keys","glasses","scissors","trousers","pants",
+    "shorts","jeans","shoes","socks","earphones",
+    "headphones","binoculars","tweezers","pliers","clothes"
+  ]).has(last);
+}
+
+const surfaceWords = [
+  "stool","table","desk","shelf","counter","bed",
+  "floor","sofa","chair","bench","windowsill",
+  "rack","top","nightstand"
+];
+
+const containerWords = [
+  "drawer","box","bag","purse","cupboard","wardrobe",
+  "closet","cabinet","holder","key holder","basket",
+  "container","pocket","suitcase","fridge","refrigerator"
+];
+
+const roomWords = [
+  "hall","hallway","bedroom","kitchen","bathroom",
+  "living room","dining room","garage","office",
+  "study","balcony","garden","room"
+];
+
+const atPlaceWords = [
+  "reception","school","college","work","airport",
+  "station","entrance","front desk"
+];
+
+function startsWithPreposition(location) {
+  return /^(on|in|at|inside|within|under|underneath|behind|beside|near|next to|above|below|between|by|outside|opposite|against|over)\b/i.test(location);
+}
+
+function addArticle(location) {
+  if (/^(the|a|an)\s+/i.test(location)) return location;
+  if (/^(my|our|his|her|their)\s+/i.test(location)) return location;
+  return "the " + location;
+}
+
+function formatLocation(rawLocation) {
+  let location = cleanText(rawLocation).toLowerCase();
+
+  if (!location) return "in an unknown location";
+  if (startsWithPreposition(location)) return location;
+  if (location === "home") return "at home";
+
+  if (atPlaceWords.includes(location)) return "at " + addArticle(location);
+
+  if (surfaceWords.some(word => location === word || location.endsWith(" " + word))) {
+    return "on " + addArticle(location);
+  }
+
+  if (containerWords.some(word => location === word || location.endsWith(" " + word))) {
+    return "in " + addArticle(location);
+  }
+
+  if (roomWords.some(word => location === word || location.endsWith(" " + word))) {
+    return "in " + addArticle(location);
+  }
+
+  return "in " + addArticle(location);
+}
+
+function buildLocationAnswer(item) {
+  const name = cleanText(item.name).toLowerCase();
+  const verb = isPluralItem(item.name) ? "are" : "is";
+
+  // Avoid "The my wallet".
+  const article = /^(my|our|his|her|their|the|a|an)\s/i.test(name) ? "" : "The ";
+
+  return `${article}${name} ${verb} ${formatLocation(item.location)}.`;
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "en-IN";
+  utterance.rate = 0.94;
+  utterance.pitch = 1;
+
+  window.speechSynthesis.speak(utterance);
+}
+
+function showAssistant(message,type="") {
+  const box = document.getElementById("assistantMessage");
+  box.textContent = message;
+  box.className = "assistant-message " + type;
+}
+
+function answerForItem(item) {
+  const answer = buildLocationAnswer(item);
+  showAssistant(answer,"success");
+  speak(answer);
+}
+
+function answerForLocation(query) {
+  const correctedQuery = correctLocationQuery(query);
+  const matches = findItemsByLocation(correctedQuery);
+
+  if (!matches.length) {
+    const suggestions = getSimilarLocations(query,3);
+
+    if (suggestions.length) {
+      const message =
+        `I couldn't find items in "${query}". Did you mean one of these saved locations?\n` +
+        suggestions.map(entry => entry.location).join("\n");
+
+      showAssistant(message,"error");
+      speak(message);
+      return;
+    }
+
+    const message = `I couldn't find any saved items in a location matching ${query}.`;
+    showAssistant(message,"error");
+    speak(message);
+    return;
+  }
+
+  const heading =
+    `I found ${matches.length} ${matches.length === 1 ? "item" : "items"} matching ${query}:`;
+
+  const details = matches.map(item =>
+    `${item.name}: ${formatLocation(item.location)}`
+  );
+
+  const message = heading + "\n" + details.join("\n");
+  showAssistant(message,"success");
+  speak(message);
+}
+
+/* =========================================
+   SMART COMMAND ROUTER
+========================================= */
+function showAmbiguousItems(match,itemQuery) {
+  const choices = match.candidates.map(entry =>
+    `${entry.item.name}: ${formatLocation(entry.item.location)}`
+  );
+
+  const message =
+    `I found more than one item that could match "${itemQuery}". Which one do you mean?\n` +
+    choices.join("\n");
+
+  showAssistant(message,"error");
+  speak(message);
+}
+
+function processVoiceCommand(command) {
+  const cleaned = removeRepeatedWords(command);
+
+  if (!cleaned) {
+    const message = "I didn't catch that. Please try again.";
+    showAssistant(message,"error");
+    speak(message);
+    return;
+  }
+
+  // 1. Inventory request: "What items are in the bedroom?"
+  if (isInventoryCommand(cleaned)) {
+    const locationQuery = extractLocationQuery(cleaned);
+
+    if (!locationQuery) {
+      const message = "Which location should I check? For example, say items in the bedroom.";
+      showAssistant(message,"error");
+      speak(message);
+      return;
+    }
+
+    answerForLocation(locationQuery);
+    return;
+  }
+
+  // 2. Item request: "Where is item blue bottle?"
+  const itemQuery = extractItemName(cleaned);
+
+  if (itemQuery) {
+    const match = findExactOrFlexibleItem(itemQuery);
+
+    if (match && match.ambiguous) {
+      showAmbiguousItems(match,itemQuery);
+      return;
+    }
+
+    if (match) {
+      answerForItem(match.item);
+      return;
+    }
+  }
+
+  // 3. A bare location query, such as "bedroom" or "hall".
+  const bareLocation = findBestLocationQuery(cleaned);
+
+  if (bareLocation) {
+    answerForLocation(cleaned);
+    return;
+  }
+
+  // 4. Offer suggestions when there are possible item matches.
+  if (itemQuery) {
+    const suggestions = getSimilarItems(itemQuery,4);
+
+    if (suggestions.length) {
+      const lines = suggestions.map(entry =>
+        `${entry.item.name}: ${formatLocation(entry.item.location)}`
+      );
+
+      const message =
+        `I couldn't confidently identify "${itemQuery}". Did you mean one of these?\n` +
+        lines.join("\n");
+
+      showAssistant(message,"error");
+      speak(message);
+      return;
+    }
+  }
+
+  const message =
+    `I couldn't find a confident match for "${cleaned}". Try saying the full item name, or ask for all items in a room.`;
+
+  showAssistant(message,"error");
+  speak(message);
+}
+
+/* =========================================
+   VOICE ALTERNATIVE RANKING
+========================================= */
+function evaluateTranscript(transcript) {
+  const command = removeRepeatedWords(transcript);
+  if (!command) return {score:0,transcript};
+
+  if (isInventoryCommand(command)) {
+    const query = extractLocationQuery(command);
+    if (!query) return {score:0.1,transcript};
+
+    const correctedQuery = correctLocationQuery(query);
+    const matches = findItemsByLocation(correctedQuery);
+    const bestLocation = findBestLocationQuery(correctedQuery);
+
+    return {
+      score:matches.length ? 1.3 : bestLocation ? 0.85 : 0.1,
+      transcript
+    };
+  }
+
+  const itemQuery = extractItemName(command);
+
+  if (itemQuery) {
+    const match = findExactOrFlexibleItem(itemQuery);
+
+    if (match && match.ambiguous) {
+      return {score:0.65,transcript};
+    }
+
+    if (match) {
+      return {
+        score:match.exact ? 1.6 : match.score,
+        transcript
+      };
+    }
+  }
+
+  const location = findBestLocationQuery(command);
+  if (location) return {score:0.9 + location.score*0.1,transcript};
+
+  return {score:0.05,transcript};
+}
+
+function setupVoiceRecognition() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  const micButton = document.getElementById("micButton");
+  const voiceHint = document.getElementById("voiceHint");
+
+  if (!SpeechRecognition) {
+    micButton.disabled = true;
+    micButton.style.opacity = ".5";
+    voiceHint.textContent = "Voice search is not supported in this browser. Try Chrome or Edge.";
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-IN";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 8;
+
+  recognition.onstart = () => {
+    recognitionBusy = true;
+    micButton.classList.add("listening");
+    voiceHint.textContent = "Listening... Ask me about an item or location.";
+    showAssistant("I'm listening. What are you looking for?");
+  };
+
+  recognition.onresult = event => {
+    const alternatives = Array.from(event.results[0])
+      .map(result => result.transcript)
+      .filter(Boolean);
+
+    const ranked = alternatives
+      .map(evaluateTranscript)
+      .sort((a,b) => b.score-a.score);
+
+    const chosenTranscript = ranked.length
+      ? ranked[0].transcript
+      : alternatives[0] || "";
+
+    voiceHint.textContent = "You asked: " + chosenTranscript;
+    processVoiceCommand(chosenTranscript);
+  };
+
+  recognition.onerror = event => {
+    let message = "Voice search could not start. Please try again.";
+
+    if (event.error === "not-allowed") {
+      message = "Microphone permission is blocked. Please allow microphone access in your browser.";
+    } else if (event.error === "no-speech") {
+      message = "I couldn't hear anything. Please try speaking again.";
+    } else if (event.error === "network") {
+      message = "Voice recognition needs a working internet connection in this browser.";
+    }
+
+    showAssistant(message,"error");
+    voiceHint.textContent = message;
+  };
+
+  recognition.onend = () => {
+    recognitionBusy = false;
+    micButton.classList.remove("listening");
+  };
+
+  micButton.addEventListener("click",() => {
+    if (recognitionBusy) {
+      try { recognition.stop(); } catch {}
+      return;
+    }
+
+    try {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      recognition.start();
+    } catch {
+      showAssistant("Voice search is already running. Please wait a moment.","error");
+    }
+  });
+}
+
+/* =========================================
+   PHOTO COMPRESSION
+========================================= */
+function compressImage(file) {
+  return new Promise((resolve,reject) => {
+    if (!file.type.startsWith("image/")) {
+      reject(new Error("Please select an image file."));
+      return;
+    }
+
+    if (file.size > 12*1024*1024) {
+      reject(new Error("Please choose an image smaller than 12 MB."));
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = event => {
+      const image = new Image();
+
+      image.onload = () => {
+        const maxDimension = 1000;
+        const scale = Math.min(1,maxDimension/Math.max(image.width,image.height));
+
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(image.width*scale);
+        canvas.height = Math.round(image.height*scale);
+
+        const context = canvas.getContext("2d");
+
+        if (!context) {
+          reject(new Error("Could not process this image."));
+          return;
+        }
+
+        context.drawImage(image,0,0,canvas.width,canvas.height);
+
+        try {
+          resolve(canvas.toDataURL("image/jpeg",0.72));
+        } catch {
+          reject(new Error("Could not compress this image."));
+        }
+      };
+
+      image.onerror = () => reject(new Error("Could not read this image."));
+      image.src = event.target.result;
+    };
+
+    reader.onerror = () => reject(new Error("Could not upload this image."));
+    reader.readAsDataURL(file);
+  });
+}
+
+/* =========================================
+   MODAL AND FORM
+========================================= */
+const backdrop = document.getElementById("modalBackdrop");
+const form = document.getElementById("itemForm");
+const photoInput = document.getElementById("itemPhoto");
+const photoPreview = document.getElementById("photoPreview");
+
+function openModal(item=null) {
+  currentEditId = item ? item.id : null;
+  selectedPhoto = item ? item.photo || "" : "";
+
+  document.getElementById("modalTitle").textContent =
+    item ? "Edit item" : "Add an item";
+
+  document.getElementById("itemName").value = item ? item.name : "";
+  document.getElementById("itemLocation").value = item ? item.location : "";
+  document.getElementById("itemNotes").value = item ? item.notes || "" : "";
+
+  photoInput.value = "";
+
+  if (selectedPhoto) {
+    photoPreview.src = selectedPhoto;
+    photoPreview.style.display = "block";
+  } else {
+    photoPreview.removeAttribute("src");
+    photoPreview.style.display = "none";
+  }
+
+  backdrop.classList.add("show");
+}
+
+function closeModal() {
+  backdrop.classList.remove("show");
+  form.reset();
+  currentEditId = null;
+  selectedPhoto = "";
+  photoPreview.style.display = "none";
+}
+
+document.getElementById("openAdd").addEventListener("click",() => openModal());
+document.getElementById("closeModal").addEventListener("click",closeModal);
+document.getElementById("cancelModal").addEventListener("click",closeModal);
+
+document.addEventListener("keydown",event => {
+  if (event.key === "Escape" && backdrop.classList.contains("show")) {
+    closeModal();
+  }
+});
+
+backdrop.addEventListener("click",event => {
+  if (event.target === backdrop) closeModal();
+});
+
+photoInput.addEventListener("change",async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  try {
+    const compressed = await compressImage(file);
+    selectedPhoto = compressed;
+    photoPreview.src = selectedPhoto;
+    photoPreview.style.display = "block";
+  } catch(error) {
+    showToast(error.message);
+    photoInput.value = "";
+  }
+});
+
+form.addEventListener("submit",event => {
+  event.preventDefault();
+
+  const name = cleanText(document.getElementById("itemName").value);
+  const location = cleanText(document.getElementById("itemLocation").value);
+  const notes = cleanText(document.getElementById("itemNotes").value);
+
+  if (!name || !location) {
+    showToast("Please enter an item name and location.");
+    return;
+  }
+
+  const editing = Boolean(currentEditId);
+  const previousItems = JSON.stringify(items);
+
+  if (editing) {
+    const existing = items.find(item => item.id === currentEditId);
+
+    if (existing) {
+      existing.name = name;
+      existing.location = location;
+      existing.notes = notes;
+      existing.photo = selectedPhoto;
+      existing.updatedAt = Date.now();
+    }
+  } else {
+    items.unshift({
+      id:createId(),
+      name,
+      location,
+      notes,
+      photo:selectedPhoto,
+      createdAt:Date.now()
+    });
+  }
+
+  if (!saveItems()) {
+    items = JSON.parse(previousItems);
+    return;
+  }
+
+  closeModal();
+  renderItems();
+  showToast(editing ? "Item updated!" : "Item saved!");
+});
+
+/* =========================================
+   ITEM ACTIONS
+========================================= */
+function editItem(id) {
+  const item = items.find(entry => entry.id === id);
+  if (item) openModal(item);
+}
+
+function deleteItem(id) {
+  const item = items.find(entry => entry.id === id);
+  if (!item) return;
+
+  if (!confirm(`Delete ${item.name} from FINDLY?`)) return;
+
+  const previousItems = items;
+  items = items.filter(entry => entry.id !== id);
+
+  if (!saveItems()) {
+    items = previousItems;
+    return;
+  }
+
+  renderItems();
+  showToast("Item deleted.");
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"),2400);
+}
+
+/* =========================================
+   RENDER ITEMS
+========================================= */
+function renderItems() {
+  const grid = document.getElementById("itemsGrid");
+  const search = normalizeText(document.getElementById("searchInput").value);
+
+  document.getElementById("totalCount").textContent = items.length;
+  document.getElementById("photoCount").textContent =
+    items.filter(item => item.photo).length;
+
+  document.getElementById("locationCount").textContent =
+    new Set(items.map(item => canonicalName(item.location)).filter(Boolean)).size;
+
+  let filtered = [...items];
+
+  if (currentView === "photos" || currentFilter === "photos") {
+    filtered = filtered.filter(item => item.photo);
+  }
+
+  if (currentView === "recent" || currentFilter === "recent") {
+    filtered.sort((a,b) => (b.createdAt || 0)-(a.createdAt || 0));
+    filtered = filtered.slice(0,10);
+  }
+
+  if (search) {
+    filtered = filtered.filter(item =>
+      normalizeText(item.name).includes(search) ||
+      normalizeText(item.location).includes(search) ||
+      normalizeText(item.notes).includes(search)
+    );
+  }
+
+  grid.innerHTML = "";
+
+  if (!filtered.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.innerHTML = `
+      <div class="empty-icon">⌕</div>
+      <strong>No items found</strong>
+      <p>Add an item or try another search.</p>
+    `;
+    grid.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "item-card";
+
+    const photo = document.createElement("div");
+    photo.className = "item-photo";
+
+    if (item.photo) {
+      const img = document.createElement("img");
+      img.src = item.photo;
+      img.alt = item.name;
+      photo.appendChild(img);
+    } else {
+      photo.textContent = "⌕";
+    }
+
+    const content = document.createElement("div");
+    content.className = "item-content";
+
+    const title = document.createElement("h3");
+    title.textContent = item.name;
+
+    const location = document.createElement("div");
+    location.className = "item-location";
+    location.textContent = "⌖ " + buildLocationAnswer(item);
+
+    const actions = document.createElement("div");
+    actions.className = "item-actions";
+
+    const findButton = document.createElement("button");
+    findButton.className = "small-btn";
+    findButton.textContent = "Find";
+    findButton.addEventListener("click",() => answerForItem(item));
+
+    const editButton = document.createElement("button");
+    editButton.className = "small-btn";
+    editButton.textContent = "Edit";
+    editButton.addEventListener("click",() => editItem(item.id));
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "small-btn delete";
+    deleteButton.textContent = "Delete";
+    deleteButton.addEventListener("click",() => deleteItem(item.id));
+
+    actions.append(findButton,editButton,deleteButton);
+    content.append(title,location,actions);
+    card.append(photo,content);
+    grid.appendChild(card);
+  });
+}
+
+/* =========================================
+   NAVIGATION AND FILTERS
+========================================= */
+document.querySelectorAll("[data-view]").forEach(button => {
+  button.addEventListener("click",() => {
+    document.querySelectorAll("[data-view]").forEach(btn =>
+      btn.classList.remove("active")
+    );
+
+    button.classList.add("active");
+    currentView = button.dataset.view;
+    currentFilter = "all";
+
+    document.querySelectorAll("[data-filter]").forEach(btn =>
+      btn.classList.toggle("active",btn.dataset.filter === "all")
+    );
+
+    document.getElementById("listTitle").textContent =
+      currentView === "photos" ? "Items with photos" :
+      currentView === "recent" ? "Recently added" : "Your items";
+
+    renderItems();
+  });
+});
+
+document.querySelectorAll("[data-filter]").forEach(button => {
+  button.addEventListener("click",() => {
+    document.querySelectorAll("[data-filter]").forEach(btn =>
+      btn.classList.remove("active")
+    );
+
+    button.classList.add("active");
+    currentFilter = button.dataset.filter;
+    currentView = "all";
+
+    document.querySelectorAll("[data-view]").forEach(btn =>
+      btn.classList.toggle("active",btn.dataset.view === "all")
+    );
+
+    renderItems();
+  });
+});
+
+document.getElementById("searchInput").addEventListener("input",renderItems);
+
+/* =========================================
+   START APP
+========================================= */
+setupVoiceRecognition();
+renderItems();
+</script>
+</body>
+</html>
+```
